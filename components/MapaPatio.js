@@ -1,14 +1,37 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, Modal, StyleSheet } from "react-native";
 
 export default function MapaPatio({ motos, motoDestacada, onFechar }) {
   const [motoInfo, setMotoInfo] = useState(null);
+  const [localUsuario, setLocalUsuario] = useState({ x: 50, y: 90 }); // posição inicial
+
+  // Simula o movimento/leitura do GPS (central)
+  useEffect(() => {
+    const intervalo = setInterval(() => {
+      setLocalUsuario({
+        x: 45 + Math.random() * 10, // leve variação no X
+        y: 85 + Math.random() * 5, // leve variação no Y
+      });
+    }, 5000);
+    return () => clearInterval(intervalo);
+  }, []);
 
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>📍 Pátio de Motos</Text>
 
       <View style={styles.patio}>
+        {/* Ícone da localização do usuário */}
+        <View
+          style={[
+            styles.localUsuario,
+            { left: `${localUsuario.x}%`, top: `${localUsuario.y}%` },
+          ]}
+        >
+          <View style={styles.pulsar} />
+        </View>
+
+        {/* Ícones das motos */}
         {motos.map((moto) => {
           const destacada = moto.id === motoDestacada?.id;
           return (
@@ -79,6 +102,24 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  localUsuario: {
+    position: "absolute",
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: "#ff0707ff",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  pulsar: {
+    position: "absolute",
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "rgba(59,130,246,0.3)",
+    transform: [{ scale: 1 }],
+    opacity: 0.8,
+  },
   btnFechar: {
     backgroundColor: "#ef4444",
     padding: 10,
@@ -98,7 +139,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     width: 300,
   },
-  infoTitulo: { color: "#3b82f6", fontWeight: "bold", fontSize: 18, marginBottom: 8 },
+  infoTitulo: {
+    color: "#3b82f6",
+    fontWeight: "bold",
+    fontSize: 18,
+    marginBottom: 8,
+  },
   infoText: { color: "#fff", fontSize: 15, marginBottom: 4 },
   btnFecharInfo: {
     backgroundColor: "#3b82f6",
